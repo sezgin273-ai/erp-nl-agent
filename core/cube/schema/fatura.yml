@@ -1,0 +1,53 @@
+cubes:
+  - name: fatura
+    # iptal_mi tüketimde filtrelenir: cube base SQL'de baked → tüm measure'lar iptal-hariç (golden ile birebir).
+    sql: SELECT * FROM rpt.vw_fact_fatura WHERE NOT iptal_mi
+    joins:
+      - name: dim_cari
+        relationship: many_to_one
+        sql: "{CUBE}.cari_id = {dim_cari}.cari_id"
+      - name: dim_tarih
+        relationship: many_to_one
+        sql: "{CUBE}.tarih = {dim_tarih}.tarih"
+
+    dimensions:
+      - name: fatura_id
+        sql: fatura_id
+        type: number
+        primary_key: true
+      - name: fatura_no
+        sql: fatura_no
+        type: string
+      - name: tarih
+        sql: tarih
+        type: time
+      - name: fatura_tipi
+        sql: fatura_tipi
+        type: string
+      # Satır-içi iskonto oranı (anomali için; view'dan gelir)
+      - name: iskonto_oran
+        sql: iskonto_oran
+        type: number
+
+    measures:
+      - name: fatura_adet
+        type: count
+      - name: toplam_brut
+        sql: brut_tutar
+        type: sum
+      - name: toplam_iskonto
+        sql: iskonto_tutar
+        type: sum
+      - name: toplam_net
+        sql: net_tutar
+        type: sum
+      - name: toplam_kdv
+        sql: kdv_tutar
+        type: sum
+      - name: toplam_genel
+        sql: genel_toplam
+        type: sum
+      # ortalama_iskonto_oran = ağırlıklı = SUM(iskonto) / SUM(brut)  (Canonical Böl. 9)
+      - name: ortalama_iskonto_oran
+        sql: "{CUBE.toplam_iskonto} / NULLIF({CUBE.toplam_brut}, 0)"
+        type: number

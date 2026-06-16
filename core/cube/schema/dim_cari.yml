@@ -1,0 +1,38 @@
+cubes:
+  - name: dim_cari
+    sql: SELECT * FROM rpt.vw_dim_cari
+    dimensions:
+      - name: cari_id
+        sql: cari_id
+        type: number
+        primary_key: true
+      - name: cari_kodu
+        sql: cari_kodu
+        type: string
+      - name: cari_unvan
+        sql: cari_unvan
+        type: string
+      - name: cari_tipi
+        sql: cari_tipi
+        type: string
+      - name: sehir
+        sql: sehir
+        type: string
+      - name: ulke
+        sql: ulke
+        type: string
+      - name: grup_kodu
+        sql: grup_kodu
+        type: string
+      - name: vergi_no
+        sql: vergi_no
+        type: string
+      - name: risk_limiti
+        sql: risk_limiti
+        type: number
+      - name: aktif_mi
+        sql: aktif_mi
+        type: boolean
+    measures:
+      - name: cari_sayisi
+        type: count

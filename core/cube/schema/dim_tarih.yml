@@ -1,0 +1,50 @@
+cubes:
+  - name: dim_tarih
+    # Üretilen tarih boyutu. Runtime tarih fonksiyonu YOK — sabit sınırlar.
+    # Aralık seed (2025-06..2026-05) + tampon: tarih-kırılımında fact satırı düşmesin (join bütünlüğü).
+    sql: >
+      SELECT
+        d::date                                   AS tarih,
+        EXTRACT(YEAR    FROM d)::int               AS yil,
+        EXTRACT(QUARTER FROM d)::int               AS ceyrek,
+        EXTRACT(MONTH   FROM d)::int               AS ay,
+        CASE EXTRACT(MONTH FROM d)::int
+          WHEN 1 THEN 'Ocak'    WHEN 2 THEN 'Şubat'   WHEN 3 THEN 'Mart'
+          WHEN 4 THEN 'Nisan'   WHEN 5 THEN 'Mayıs'   WHEN 6 THEN 'Haziran'
+          WHEN 7 THEN 'Temmuz'  WHEN 8 THEN 'Ağustos' WHEN 9 THEN 'Eylül'
+          WHEN 10 THEN 'Ekim'   WHEN 11 THEN 'Kasım'  WHEN 12 THEN 'Aralık'
+        END                                        AS ay_adi,
+        EXTRACT(WEEK FROM d)::int                  AS hafta,
+        EXTRACT(DAY  FROM d)::int                  AS gun,
+        (EXTRACT(DOW FROM d)::int NOT IN (0,6))    AS is_gunu_mu,
+        to_char(d, 'YYYY-MM')                      AS mali_donem
+      FROM generate_series(DATE '2024-01-01', DATE '2027-12-31', INTERVAL '1 day') AS d
+    dimensions:
+      - name: tarih
+        sql: tarih
+        type: time
+        primary_key: true
+      - name: yil
+        sql: yil
+        type: number
+      - name: ceyrek
+        sql: ceyrek
+        type: number
+      - name: ay
+        sql: ay
+        type: number
+      - name: ay_adi
+        sql: ay_adi
+        type: string
+      - name: hafta
+        sql: hafta
+        type: number
+      - name: gun
+        sql: gun
+        type: number
+      - name: is_gunu_mu
+        sql: is_gunu_mu
+        type: boolean
+      - name: mali_donem
+        sql: mali_donem
+        type: string

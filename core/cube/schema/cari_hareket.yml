@@ -1,0 +1,82 @@
+cubes:
+  - name: cari_hareket
+    # iptal_mi tüketimde filtrelenir: cube base SQL'de baked → tüm measure'lar iptal-hariç (golden ile birebir).
+    sql: SELECT * FROM rpt.vw_fact_cari_hareket WHERE NOT iptal_mi
+
+    joins:
+      - name: dim_cari
+        relationship: many_to_one
+        sql: "{CUBE}.cari_id = {dim_cari}.cari_id"
+      - name: dim_tarih
+        relationship: many_to_one
+        sql: "{CUBE}.tarih = {dim_tarih}.tarih"
+
+    dimensions:
+      - name: hareket_id
+        sql: hareket_id
+        type: number
+        primary_key: true
+      - name: tarih
+        sql: tarih
+        type: time
+      - name: vade_tarihi
+        sql: vade_tarihi
+        type: time
+      - name: islem_tipi
+        sql: islem_tipi
+        type: string
+      # Yaşlandırma kovası = kategorik dimension (tek measure'a sığmaz). ASOF sabiti.
+      - name: yaslandirma_kovasi
+        type: string
+        sql: >
+          CASE
+            WHEN {CUBE}.vade_tarihi >= DATE '2026-06-01'                       THEN 'vadesi_gelmemis'  -- ASOF
+            WHEN DATE '2026-06-01' - {CUBE}.vade_tarihi <= 30                   THEN '0-30'             -- ASOF
+            WHEN DATE '2026-06-01' - {CUBE}.vade_tarihi <= 60                   THEN '31-60'            -- ASOF
+            WHEN DATE '2026-06-01' - {CUBE}.vade_tarihi <= 90                   THEN '61-90'            -- ASOF
+            ELSE '90+'
+          END
+
+    measures:
+      - name: toplam_borc
+        sql: borc
+        type: sum
+      - name: toplam_alacak
+        sql: alacak
+        type: sum
+      # cari_bakiye = SUM(borc) - SUM(alacak)  (Canonical Böl. 9)
+      - name: cari_bakiye
+        sql: "{CUBE.toplam_borc} - {CUBE.toplam_alacak}"
+        type: number
+      # vadesi_gecmis_tutar = SUM(borc) WHERE vade < ASOF  (runtime tarih fonksiyonu YOK)
+      - name: vadesi_gecmis_tutar
+        sql: borc
+        type: sum
+        filters:
+          - sql: >
+              {CUBE}.vade_tarihi < DATE '2026-06-01'  -- ASOF
+      # Yaşlandırma kova measure'ları (yaslandirma_kovasi dimension ile birebir; sum = vadesi_gecmis_tutar)
+      - name: yaslandirma_0_30
+        sql: borc
+        type: sum
+        filters:
+          - sql: >
+              {CUBE}.vade_tarihi < DATE '2026-06-01' AND DATE '2026-06-01' - {CUBE}.vade_tarihi <= 30  -- ASOF
+      - name: yaslandirma_31_60
+        sql: borc
+        type: sum
+        filters:
+          - sql: >
+              DATE '2026-06-01' - {CUBE}.vade_tarihi BETWEEN 31 AND 60  -- ASOF
+      - name: yaslandirma_61_90
+        sql: borc
+        type: sum
+        filters:
+          - sql: >
+              DATE '2026-06-01' - {CUBE}.vade_tarihi BETWEEN 61 AND 90  -- ASOF
+      - name: yaslandirma_90_plus
+        sql: borc
+        type: sum
+        filters:
+          - sql: >
+              DATE '2026-06-01' - {CUBE}.vade_tarihi > 90  -- ASOF
