@@ -78,6 +78,7 @@ Compose detayları için `docs/COMPOSE.md`.
 |-----|-----|----------|-------|
 | 0 | WP0.1 | Repo iskeleti, .gitignore, .env.example | ✅ |
 | 0 | WP0.2 | docker-compose.yml (postgres, cube, backend, hermes, ui, BI) | ✅ |
+| 1 | WP1.1 | Sentetik LG_ seed (sandbox, golden_numbers parity) | ✅ |
 | 1 | WP1.x | onboard.sh, adapter view, vault tohumlama | ☐ |
 | 2 | WP2.x | Canonical Finans/Cari SQL view'ları | ☐ |
 | 3 | WP3.x | Cube semantic model | ☐ |
