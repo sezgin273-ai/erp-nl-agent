@@ -1,0 +1,5 @@
+# WP0.2'de doldurulacak. Servisler: postgres+pgvector, cube, fastapi,
+# hermes-runtime (mock), chat-ui, observability (superset|metabase).
+# Bu dosya şimdilik bilerek boş bırakıldı.
+version: "3.9"
+services: {}
