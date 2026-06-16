@@ -80,3 +80,26 @@ cubes:
         filters:
           - sql: >
               DATE '2026-06-01' - {CUBE}.vade_tarihi > 90  -- ASOF
+
+    pre_aggregations:
+      - name: cari_bakiye_aylik
+        type: rollup
+        measures:
+          - toplam_borc
+          - toplam_alacak
+        dimensions:
+          - dim_cari.cari_kodu
+          - dim_cari.cari_unvan
+        time_dimension: tarih
+        granularity: month
+        refresh_key:
+          every: '1 day'
+      - name: yaslandirma_rollup
+        type: rollup
+        measures:
+          - toplam_borc
+        dimensions:
+          - yaslandirma_kovasi
+          - dim_cari.cari_kodu
+        refresh_key:
+          every: '1 day'

@@ -48,6 +48,25 @@ cubes:
         sql: genel_toplam
         type: sum
       # ortalama_iskonto_oran = ağırlıklı = SUM(iskonto) / SUM(brut)  (Canonical Böl. 9)
+      # CAST: Cube Store pre-agg path'te NULLIF tip uyumu (Int64 vs Decimal)
       - name: ortalama_iskonto_oran
-        sql: "{CUBE.toplam_iskonto} / NULLIF({CUBE.toplam_brut}, 0)"
+        sql: "CAST({CUBE.toplam_iskonto} AS DOUBLE PRECISION) / NULLIF(CAST({CUBE.toplam_brut} AS DOUBLE PRECISION), 0)"
         type: number
+
+    pre_aggregations:
+      - name: fatura_aylik
+        type: rollup
+        measures:
+          - fatura_adet
+          - toplam_brut
+          - toplam_iskonto
+          - toplam_net
+          - toplam_kdv
+          - toplam_genel
+        dimensions:
+          - fatura_tipi
+          - dim_cari.cari_kodu
+        time_dimension: tarih
+        granularity: month
+        refresh_key:
+          every: '1 day'

@@ -20,6 +20,20 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  cubestore:
+    image: cubejs/cubestore:v0.36.0
+    environment:
+      CUBESTORE_REMOTE_DIR: /cube/data
+    volumes:
+      - cubestore_data:/cube/data
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /cube/.cubestore/data/metastore/CURRENT"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    restart: unless-stopped
+
   cube:
     image: cubejs/cube:v0.36.0
     environment:
@@ -29,17 +43,25 @@ services:
       CUBEJS_DB_TYPE: postgres
       CUBEJS_DB_HOST: postgres
       CUBEJS_DB_PORT: 5432
-      CUBEJS_DB_NAME: sandbox
+      CUBEJS_DB_NAME: ${CUBEJS_DB_NAME}
       CUBEJS_DB_USER: ${PG_USER}
       CUBEJS_DB_PASS: ${PG_PASS}
+      CUBEJS_CUBESTORE_HOST: cubestore
+      CUBEJS_REFRESH_WORKER: ${CUBEJS_REFRESH_WORKER}
+      CUBEJS_PG_SQL_PORT: ${CUBEJS_PG_SQL_PORT}
+      CUBEJS_SQL_USER: ${CUBEJS_SQL_USER}
+      CUBEJS_SQL_PASSWORD: ${CUBEJS_SQL_PASSWORD}
+      CUBEJS_SQL_MAX_ROWS: ${CUBEJS_SQL_MAX_ROWS}
     volumes:
       - ./core/cube/schema:/cube/conf/schema
       - ./core/cube/cube.js:/cube/conf/cube.js
-      - cube_data:/cube/conf/.cubestore
     ports:
       - "4000:4000"
+      - "${CUBEJS_PG_SQL_PORT}:${CUBEJS_PG_SQL_PORT}"
     depends_on:
       postgres:
+        condition: service_healthy
+      cubestore:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:4000/readyz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))\""]
@@ -108,5 +130,5 @@ services:
 
 volumes:
   pg_data:
-  cube_data:
+  cubestore_data:
   superset_home:
