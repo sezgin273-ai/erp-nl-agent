@@ -1,0 +1,8 @@
+# Geliştirici makinesinde host portlarını açmak için:
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+# docker-compose.override.yml gitignore'da — kişiselleştirme buraya.
+services:
+  postgres:
+    ports: ["5432:5432"]
+  hermes-runtime:
+    ports: ["8080:8080"]
