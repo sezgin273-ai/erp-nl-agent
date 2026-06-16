@@ -25,7 +25,7 @@ docker compose up -d
 ./onboard.sh
 ```
 
-> Bu WP'de (WP0.1) yalnızca iskelet kurulmuştur; `docker compose` ve `onboard.sh` sonraki WP'lerde devreye girer.
+> `docker compose up -d` artık postgres, cube, backend ve hermes-runtime servislerini ayağa kaldırır (WP0.2). `./onboard.sh` hâlâ placeholder'dır; tenant onboarding WP1.x'te devreye girer.
 
 ## Repo yapısı
 
@@ -60,12 +60,24 @@ erp-nl-agent/
     └── workflows/      # ci.yml WP7.2'de
 ```
 
+## Servisler
+
+| Servis | Image | Host port | Healthcheck endpoint | Profile |
+| --- | --- | --- | --- | --- |
+| postgres | `pgvector/pgvector:pg16` | — | `pg_isready` | default |
+| cube | `cubejs/cube:v0.36.0` | 4000 | `/readyz` | default |
+| backend | `build: core/backend` | 8000 | `/healthz` | default |
+| hermes-runtime | `build: core/agent/mock_runtime` | — | `/healthz` | default |
+| superset | `apache/superset:4.0.2` | 8088 | `/health` | bi |
+
+Compose detayları için `docs/COMPOSE.md`.
+
 ## Faz durumu (Build Yol Haritası)
 
 | Faz | WP | Açıklama | Durum |
 |-----|-----|----------|-------|
 | 0 | WP0.1 | Repo iskeleti, .gitignore, .env.example | ✅ |
-| 0 | WP0.2 | docker-compose.yml (postgres, cube, backend, hermes, ui, BI) | ☐ |
+| 0 | WP0.2 | docker-compose.yml (postgres, cube, backend, hermes, ui, BI) | ✅ |
 | 1 | WP1.x | onboard.sh, adapter view, vault tohumlama | ☐ |
 | 2 | WP2.x | Canonical Finans/Cari SQL view'ları | ☐ |
 | 3 | WP3.x | Cube semantic model | ☐ |
